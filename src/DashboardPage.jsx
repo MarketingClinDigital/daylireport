@@ -248,10 +248,10 @@ export default function DashboardPage({
         <div className="title">{title}</div>
         <div className="toolbar">
           <button className="primary" type="button" onClick={handleDownloadCsv}>
-            Baixar .CSV
+            Baixar planilha .CSV
           </button>
           <button type="button" onClick={handleDownloadXls}>
-            Baixar .XLS
+            Baixar planilha excel.XLS
           </button>
           <button type="button" onClick={handleClear}>
             Limpar tudo
