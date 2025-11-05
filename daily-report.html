@@ -4,6 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DAILY REPORT — Assíncrono</title>
+<meta name="theme-color" content="#0b0f12" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" sizes="192x192" href="https://via.placeholder.com/192.png?text=Daily" />
 <style>
   :root{
     --bg:#0b0f12; --panel:#12181d; --ink:#e7eef5; --muted:#9fb0bf; --line:#22303b; --acc:#00a189;
@@ -368,6 +373,16 @@
   // inicializa data com hoje
   $('#metaData').value = new Date().toISOString().slice(0,10);
 })();
+</script>
+<script>
+  // Registra Service Worker para recursos offline e comportamento de app
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(reg => console.log('Service Worker registrado:', reg.scope))
+        .catch(err => console.error('Falha ao registrar SW:', err));
+    });
+  }
 </script>
 </body>
 </html>
