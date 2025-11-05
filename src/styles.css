@@ -23,6 +23,40 @@ body {
   padding: 24px;
 }
 
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #1a232b, #151c22);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.15s transform ease, 0.2s border ease, 0.2s background ease;
+}
+
+.nav-link:hover {
+  transform: translateY(-1px);
+  border-color: #313b44;
+}
+
+.nav-link-active {
+  border-color: var(--acc);
+  background: linear-gradient(180deg, rgba(0, 161, 137, 0.28), rgba(0, 161, 137, 0.12));
+  color: #dbf5ef;
+}
+
 .wrap {
   max-width: 1100px;
   margin: 0 auto;

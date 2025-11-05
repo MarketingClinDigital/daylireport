@@ -1,433 +1,211 @@
-import { useState } from 'react';
+import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import DashboardPage from './DashboardPage.jsx';
 
-const createInitialProjects = () =>
-  Array.from({ length: 3 }, () => ({ projeto: '', andou: '', pct: '' }));
+const footnoteText =
+  'Exporta sem depender de internet. O .XLS usa um truque de compatibilidade (tabela HTML) que abre bem no Excel/Numbers.';
 
-const getTodayISO = () => new Date().toISOString().slice(0, 10);
-
-const createInitialState = () => ({
-  meta: {
-    data: getTodayISO(),
-    responsavel: '',
-    time: '',
-  },
-  s1: '',
-  mqls: '',
-  cac: '',
-  cpl: '',
-  campanhas: '',
-  kpis: '',
-  projRows: createInitialProjects(),
-  bloqueios: '',
-  apoio: '',
-  decisoes: '',
-  agenda: '',
-  plano: '',
-  notas: '',
-});
-
-const csvEscape = (value) => {
-  if (value == null) return '';
-  const coerced = String(value).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  return /[",\n;]/.test(coerced)
-    ? `"${coerced.replace(/"/g, '""')}"`
-    : coerced;
+const marketingProps = {
+  title: 'DAILY REPORT (Assíncrono)',
+  filePrefix: 'daily-report',
+  highlightsTitle: '1) Highlights do Dia (Top 3)',
+  highlightsPlaceholder:
+    'Principais aprendizados, wins, entregas críticas, movimentos estratégicos (bullets ou frases curtas)',
+  highlightsFootnote: 'Dica: 3 bullets matadores > 10 medianos.',
+  kpiSectionTitle: '2) Números-Chave do Dia (input / output)',
+  kpiSubtitle: 'Indicadores essenciais por área',
+  kpiConfig: [
+    {
+      id: 'mqls',
+      label: 'Marketing — MQLs',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 12',
+      csvLabel: 'MQLs',
+    },
+    {
+      id: 'cac',
+      label: 'Marketing — CAC (R$)',
+      type: 'number',
+      min: 0,
+      step: 0.01,
+      placeholder: 'Ex.: 37,50',
+      csvLabel: 'CAC (R$)',
+    },
+    {
+      id: 'cpl',
+      label: 'Marketing — Custo por Lead (R$)',
+      type: 'number',
+      min: 0,
+      step: 0.01,
+      placeholder: 'Ex.: 5,80',
+      csvLabel: 'Custo por Lead (R$)',
+    },
+    {
+      id: 'campanhas',
+      label: 'Marketing — Campanhas ativas',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 7',
+      csvLabel: 'Campanhas ativas',
+    },
+  ],
+  kpiNotesLabel: 'KPIs do dia — principais',
+  kpiNotesPlaceholder:
+    'Outros KPIs essenciais (taxa de conversão, CTR, receita do dia, etc.)',
+  highlightsCsvLabel: '1) Highlights (Top 3)',
+  kpiPrefix: '2)',
+  kpiNotesCsvLabel: '2) KPIs do dia',
+  footnoteText,
 };
 
-const downloadBlob = (filename, mime, content) => {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-    anchor.remove();
-  }, 0);
+const geralProps = {
+  title: 'DAILY REPORT (Geral)',
+  filePrefix: 'daily-report-geral',
+  highlightsTitle: '1) Highlights do Dia (Top 3)',
+  highlightsPlaceholder:
+    'Principais resultados, aprendizados e movimentos estratégicos (bullets ou frases curtas)',
+  highlightsFootnote: 'Dica: priorize fatos com impacto direto em resultado.',
+  kpiSectionTitle: '2) Resultados-Chave por Área',
+  kpiSubtitle: 'Personalize os indicadores mais críticos para cada squad/tribo',
+  kpiConfig: [
+    {
+      id: 'salesLeads',
+      label: 'Vendas — Leads ativos',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 24',
+      csvLabel: 'Vendas — Leads ativos',
+    },
+    {
+      id: 'salesReunioes',
+      label: 'Vendas — Reuniões realizadas',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 5',
+      csvLabel: 'Vendas — Reuniões realizadas',
+    },
+    {
+      id: 'salesPropostas',
+      label: 'Vendas — Propostas enviadas',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 3',
+      csvLabel: 'Vendas — Propostas enviadas',
+    },
+    {
+      id: 'salesVendas',
+      label: 'Vendas — Vendas fechadas',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 1',
+      csvLabel: 'Vendas — Vendas fechadas',
+    },
+    {
+      id: 'opsDashboards',
+      label: 'Sales Ops — Dashboards atualizados',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 2',
+      csvLabel: 'Sales Ops — Dashboards atualizados',
+    },
+    {
+      id: 'opsAnalises',
+      label: 'Sales Ops — Análises rodadas',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 1',
+      csvLabel: 'Sales Ops — Análises rodadas',
+    },
+    {
+      id: 'opsEntregas',
+      label: 'Sales Ops — Entregas de dados',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 4',
+      csvLabel: 'Sales Ops — Entregas de dados',
+    },
+    {
+      id: 'csNps',
+      label: 'CS — NPS',
+      type: 'number',
+      min: 0,
+      max: 100,
+      step: 1,
+      placeholder: 'Ex.: 78',
+      csvLabel: 'CS — NPS',
+    },
+    {
+      id: 'csChurn',
+      label: 'CS — Churn signal',
+      type: 'text',
+      placeholder: 'Ex.: 2 contas em risco',
+      csvLabel: 'CS — Churn signal',
+    },
+    {
+      id: 'csAtivacoes',
+      label: 'CS — Ativações',
+      type: 'number',
+      min: 0,
+      step: 1,
+      placeholder: 'Ex.: 3',
+      csvLabel: 'CS — Ativações',
+    },
+    {
+      id: 'csHealth',
+      label: 'CS — Health assessment',
+      type: 'text',
+      placeholder: 'Ex.: 60% da base em verde',
+      csvLabel: 'CS — Health assessment',
+    },
+  ],
+  kpiNotesLabel: 'Resultados complementares',
+  kpiNotesPlaceholder:
+    'Outros KPIs essenciais (produto, financeiro, operações, tecnologia, etc.)',
+  highlightsCsvLabel: '1) Highlights (Top 3)',
+  kpiPrefix: '2)',
+  kpiNotesCsvLabel: '2) Resultados do dia',
+  footnoteText,
 };
 
-const toCsv = (data) => {
-  const lines = [];
-  const push = (label, value) => lines.push(`${csvEscape(label)};${csvEscape(value)}`);
-
-  push('Data', data.meta.data);
-  push('Responsável', data.meta.responsavel);
-  push('Área/Time', data.meta.time);
-
-  lines.push('');
-  push('1) Highlights (Top 3)', data.s1);
-
-  lines.push('');
-  push('2) MQLs', data.mqls);
-  push('2) CAC (R$)', data.cac);
-  push('2) Custo por Lead (R$)', data.cpl);
-  push('2) Campanhas ativas', data.campanhas);
-  push('2) KPIs do dia', data.kpis);
-
-  lines.push('');
-  lines.push('3) Projetos;O que andou;% progresso');
-  data.projRows.forEach((row) => {
-    lines.push(
-      `${csvEscape(row.projeto)};${csvEscape(row.andou)};${csvEscape(row.pct)}`
-    );
-  });
-
-  lines.push('');
-  push('4) Bloqueios / Riscos', data.bloqueios);
-  push('Apoio da liderança', data.apoio);
-
-  lines.push('');
-  push('5) Decisões Tomadas', data.decisoes);
-
-  lines.push('');
-  push('6) Agenda + Interações', data.agenda);
-
-  lines.push('');
-  push('7) Plano do Dia Seguinte', data.plano);
-
-  lines.push('');
-  push('8) Notas / Observações', data.notas);
-
-  return lines.join('\n');
-};
-
-const toXlsTable = (data) => {
-  const escHtml = (value = '') =>
-    String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const row = (cells, header = false) =>
-    `<tr>${cells
-      .map((cell) => (header ? `<th>${escHtml(cell)}</th>` : `<td>${escHtml(cell)}</td>`))
-      .join('')}</tr>`;
-
-  return `
-    <html>
-      <head><meta charset="utf-8" /></head>
-      <body>
-        <table border="1">
-          ${row(['Campo', 'Valor'], true)}
-          ${row(['Data', data.meta.data])}
-          ${row(['Responsável', data.meta.responsavel])}
-          ${row(['Área/Time', data.meta.time])}
-          ${row(['1) Highlights (Top 3)', data.s1])}
-          ${row(['2) MQLs', data.mqls])}
-          ${row(['2) CAC (R$)', data.cac])}
-          ${row(['2) Custo por Lead (R$)', data.cpl])}
-          ${row(['2) Campanhas ativas', data.campanhas])}
-          ${row(['2) KPIs do dia', data.kpis])}
-        </table>
-        <br/>
-        <table border="1">
-          ${row(['Projetos Prioritários', 'O que andou', '%'], true)}
-          ${data.projRows.map((proj) => row([proj.projeto, proj.andou, proj.pct])).join('')}
-        </table>
-        <br/>
-        <table border="1">
-          ${row(['4) Bloqueios / Riscos', data.bloqueios])}
-          ${row(['Apoio da liderança', data.apoio])}
-          ${row(['5) Decisões Tomadas', data.decisoes])}
-          ${row(['6) Agenda + Interações', data.agenda])}
-          ${row(['7) Plano do Dia Seguinte', data.plano])}
-          ${row(['8) Notas / Observações', data.notas])}
-        </table>
-      </body>
-    </html>
-  `;
-};
+const navLinks = [
+  { to: '/', label: 'Marketing' },
+  { to: '/geral', label: 'Geral' },
+];
 
 export default function App() {
-  const [data, setData] = useState(() => createInitialState());
-
-  const updateMeta = (key) => (event) =>
-    setData((prev) => ({
-      ...prev,
-      meta: {
-        ...prev.meta,
-        [key]: event.target.value,
-      },
-    }));
-
-  const updateField = (key) => (event) =>
-    setData((prev) => ({
-      ...prev,
-      [key]: event.target.value,
-    }));
-
-  const updateProject = (index, key) => (event) => {
-    const value = event.target.value;
-    setData((prev) => {
-      const projRows = prev.projRows.map((proj, idx) =>
-        idx === index ? { ...proj, [key]: value } : proj
-      );
-      return { ...prev, projRows };
-    });
-  };
-
-  const handleDownloadCsv = () => {
-    const csv = toCsv(data);
-    const dt = (data.meta.data || getTodayISO()).replaceAll('-', '');
-    downloadBlob(`daily-report-${dt}.csv`, 'text/csv;charset=utf-8', csv);
-  };
-
-  const handleDownloadXls = () => {
-    const html = toXlsTable(data);
-    const dt = (data.meta.data || getTodayISO()).replaceAll('-', '');
-    downloadBlob(
-      `daily-report-${dt}.xls`,
-      'application/vnd.ms-excel;charset=utf-8',
-      html
-    );
-  };
-
-  const handleClear = () => {
-    if (!window.confirm('Limpar todos os campos?')) {
-      return;
-    }
-    setData(createInitialState());
-  };
-
   return (
-    <div className="wrap">
-      <header className="header">
-        <div className="title">DAILY REPORT (Assíncrono)</div>
-        <div className="toolbar">
-          <button className="primary" type="button" onClick={handleDownloadCsv}>
-            Baixar .CSV
-          </button>
-          <button type="button" onClick={handleDownloadXls}>
-            Baixar .XLS
-          </button>
-          <button type="button" onClick={handleClear}>
-            Limpar tudo
-          </button>
-        </div>
-      </header>
-
-      <div className="grid">
-        <section className="card">
-          <h3>Metadados</h3>
-          <div className="row">
-            <div style={{ flex: 1, minWidth: '220px' }}>
-              <label htmlFor="metaData">Data</label>
-              <input
-                id="metaData"
-                type="date"
-                value={data.meta.data}
-                onChange={updateMeta('data')}
-              />
-            </div>
-            <div style={{ flex: 2, minWidth: '260px' }}>
-              <label htmlFor="metaResp">Responsável</label>
-              <input
-                id="metaResp"
-                type="text"
-                placeholder="Seu nome"
-                value={data.meta.responsavel}
-                onChange={updateMeta('responsavel')}
-              />
-            </div>
-            <div style={{ flex: 2, minWidth: '260px' }}>
-              <label htmlFor="metaTime">Área/Time</label>
-              <input
-                id="metaTime"
-                type="text"
-                placeholder="Ex.: Marketing / Growth"
-                value={data.meta.time}
-                onChange={updateMeta('time')}
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="card">
-          <h3>1) Highlights do Dia (Top 3)</h3>
-          <textarea
-            id="s1"
-            placeholder="Principais aprendizados, wins, entregas críticas, movimentos estratégicos (bullets ou frases curtas)"
-            value={data.s1}
-            onChange={updateField('s1')}
-          />
-          <div className="footnote">Dica: 3 bullets matadores &gt; 10 medianos.</div>
-        </section>
-
-        <section className="card">
-          <h3>2) Números-Chave do Dia (input / output)</h3>
-          <div className="muted" style={{ marginBottom: '8px' }}>
-            Indicadores essenciais por área
-          </div>
-          <div className="kpi">
-            <div>
-              <label htmlFor="mqls">Marketing — MQLs</label>
-              <input
-                id="mqls"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Ex.: 12"
-                value={data.mqls}
-                onChange={updateField('mqls')}
-              />
-            </div>
-            <div>
-              <label htmlFor="cac">Marketing — CAC (R$)</label>
-              <input
-                id="cac"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="Ex.: 37,50"
-                value={data.cac}
-                onChange={updateField('cac')}
-              />
-            </div>
-            <div>
-              <label htmlFor="cpl">Marketing — Custo por Lead (R$)</label>
-              <input
-                id="cpl"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="Ex.: 5,80"
-                value={data.cpl}
-                onChange={updateField('cpl')}
-              />
-            </div>
-            <div>
-              <label htmlFor="campanhas">Marketing — Campanhas ativas</label>
-              <input
-                id="campanhas"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Ex.: 7"
-                value={data.campanhas}
-                onChange={updateField('campanhas')}
-              />
-            </div>
-          </div>
-          <div style={{ marginTop: '10px' }}>
-            <label htmlFor="kpis">KPIs do dia — principais</label>
-            <textarea
-              id="kpis"
-              placeholder="Outros KPIs essenciais (taxa de conversão, CTR, receita do dia, etc.)"
-              value={data.kpis}
-              onChange={updateField('kpis')}
-            />
-          </div>
-        </section>
-
-        <section className="card">
-          <h3>3) Status dos Projetos Prioritários (Top 3)</h3>
-          <table className="table" id="tblProjetos">
-            <thead>
-              <tr>
-                <th style={{ width: '34%' }}>Projeto</th>
-                <th>O que andou</th>
-                <th className="pct">% progresso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.projRows.map((row, index) => (
-                <tr key={index}>
-                  <td>
-                    <input
-                      type="text"
-                      placeholder={`Projeto ${index + 1}`}
-                      value={row.projeto}
-                      onChange={updateProject(index, 'projeto')}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      placeholder="Resumo do avanço"
-                      value={row.andou}
-                      onChange={updateProject(index, 'andou')}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="num"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="1"
-                      placeholder="%"
-                      value={row.pct}
-                      onChange={updateProject(index, 'pct')}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="card half">
-          <h3>4) Bloqueios / Riscos</h3>
-          <textarea
-            id="bloqueios"
-            placeholder="Fatos objetivos — impacto e necessidade de suporte"
-            value={data.bloqueios}
-            onChange={updateField('bloqueios')}
-          />
-        </section>
-        <section className="card half">
-          <h3>Apoio necessário da liderança</h3>
-          <textarea
-            id="apoio"
-            placeholder="O que destrava? Quem decide? Pra quando?"
-            value={data.apoio}
-            onChange={updateField('apoio')}
-          />
-        </section>
-
-        <section className="card">
-          <h3>5) Decisões Tomadas</h3>
-          <textarea
-            id="decisoes"
-            placeholder="Decisões relevantes (internas/externas) + racional"
-            value={data.decisoes}
-            onChange={updateField('decisoes')}
-          />
-        </section>
-
-        <section className="card">
-          <h3>6) Agenda do Dia + Principais Interações</h3>
-          <textarea
-            id="agenda"
-            placeholder="Reuniões que movimentam resultado/estratégia. Quais você promoveu ou participou?"
-            value={data.agenda}
-            onChange={updateField('agenda')}
-          />
-        </section>
-
-        <section className="card">
-          <h3>7) Plano do Dia Seguinte – Top 3 Prioridades</h3>
-          <textarea
-            id="plano"
-            placeholder="Direto ao ponto. O que está planejado para o dia seguinte?"
-            value={data.plano}
-            onChange={updateField('plano')}
-          />
-        </section>
-
-        <section className="card">
-          <h3>8) Notas / Observações</h3>
-          <textarea
-            id="notas"
-            placeholder="Contexto adicional que agrega."
-            value={data.notas}
-            onChange={updateField('notas')}
-          />
-        </section>
+    <BrowserRouter>
+      <div className="wrap">
+        <nav className="top-nav">
+          {navLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              className={({ isActive }) =>
+                isActive ? 'nav-link nav-link-active' : 'nav-link'
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
 
-      <div className="footnote">
-        Exporta sem depender de internet. O .XLS usa um truque de compatibilidade (tabela HTML)
-        que abre bem no Excel/Numbers.
-      </div>
-    </div>
+      <Routes>
+        <Route path="/" element={<DashboardPage {...marketingProps} />} />
+        <Route path="/geral" element={<DashboardPage {...geralProps} />} />
+        <Route path="*" element={<DashboardPage {...marketingProps} />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
