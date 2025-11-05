@@ -247,9 +247,6 @@ export default function DashboardPage({
       <header className="header">
         <div className="title">{title}</div>
         <div className="toolbar">
-          <button className="primary" type="button" onClick={handleDownloadCsv}>
-            Baixar planilha .CSV
-          </button>
           <button type="button" onClick={handleDownloadXls}>
             Baixar planilha excel.XLS
           </button>
