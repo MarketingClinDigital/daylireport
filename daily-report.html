@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DAILY REPORT — Assíncrono</title>
+<style>
+  :root{
+    --bg:#0b0f12; --panel:#12181d; --ink:#e7eef5; --muted:#9fb0bf; --line:#22303b; --acc:#00a189;
+    --ok:#19c37d; --warn:#ffb020; --danger:#ef4444;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial;
+    background:linear-gradient(180deg,#0b0f12 0%, #0e1318 100%); color:var(--ink);
+    padding:24px;
+  }
+  .wrap{max-width:1100px; margin:0 auto;}
+  .header{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:18px;
+  }
+  .title{font-weight:700; font-size:20px; letter-spacing:.4px}
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px}
+  button, .chip{
+    border:1px solid var(--line); background:linear-gradient(180deg,#1a232b,#151c22);
+    color:var(--ink); padding:10px 14px; border-radius:10px; cursor:pointer;
+    transition:.15s transform ease, .2s border ease, .2s background ease;
+  }
+  button:hover{transform:translateY(-1px); border-color:#2c3b47}
+  .primary{background:linear-gradient(180deg,#08c0a3,#039c86); border-color:#0aa38d; color:#041313; font-weight:700}
+  .grid{
+    display:grid; gap:14px;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .card{
+    grid-column: span 12;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  }
+  .card h3{margin:0 0 8px 0; font-size:14px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted)}
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px}
+  input[type="text"], input[type="number"], input[type="date"], textarea{
+    width:100%; background:#0f151a; color:var(--ink); border:1px solid var(--line); border-radius:10px;
+    padding:10px 12px; outline:none; transition:border .2s ease, box-shadow .2s ease;
+  }
+  input:focus, textarea:focus{border-color:#2e414f; box-shadow:0 0 0 3px rgba(0,161,137,.15)}
+  textarea{min-height:110px; resize:vertical}
+  .muted{color:var(--muted); font-size:12px}
+  .table{
+    width:100%; border-collapse:separate; border-spacing:0; border:1px solid var(--line); border-radius:12px; overflow:hidden;
+  }
+  .table th, .table td{
+    border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top;
+  }
+  .table th{background:#0f151a; color:#9fb0bf; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.06em}
+  .table tr:last-child td{border-bottom:none}
+  .pct{width:120px}
+  .num{width:140px}
+  .kpi{display:grid; grid-template-columns: repeat(4, minmax(120px,1fr)); gap:10px}
+  .footnote{margin-top:12px; color:var(--muted); font-size:12px}
+  .two-col{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+  @media (max-width:900px){ .two-col{grid-template-columns:1fr} .kpi{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">DAILY REPORT (Assíncrono)</div>
+      <div class="toolbar">
+        <button class="primary" id="btnCsv">Baixar .CSV</button>
+        <button id="btnXls">Baixar .XLS</button>
+        <button id="btnLimpar">Limpar tudo</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Metadados -->
+      <div class="card">
+        <h3>Metadados</h3>
+        <div class="row">
+          <div style="flex:1; min-width:220px">
+            <label>Data</label>
+            <input type="date" id="metaData" />
+          </div>
+          <div style="flex:2; min-width:260px">
+            <label>Responsável</label>
+            <input type="text" id="metaResp" placeholder="Seu nome" />
+          </div>
+          <div style="flex:2; min-width:260px">
+            <label>Área/Time</label>
+            <input type="text" id="metaTime" placeholder="Ex.: Marketing / Growth" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 1) Highlights -->
+      <div class="card">
+        <h3>1) Highlights do Dia (Top 3)</h3>
+        <textarea id="s1" placeholder="Principais aprendizados, wins, entregas críticas, movimentos estratégicos (bullets ou frases curtas)"></textarea>
+        <div class="footnote">Dica: 3 bullets matadores > 10 medianos.</div>
+      </div>
+
+      <!-- 2) Números-Chave -->
+      <div class="card">
+        <h3>2) Números-Chave do Dia (input / output)</h3>
+        <div class="muted" style="margin-bottom:8px">Indicadores essenciais por área</div>
+        <div class="kpi">
+          <div>
+            <label>Marketing — MQLs</label>
+            <input type="number" id="mqls" min="0" step="1" placeholder="Ex.: 24" />
+          </div>
+          <div>
+            <label>Marketing — CAC (R$)</label>
+            <input type="number" id="cac" min="0" step="0.01" placeholder="Ex.: 37,50" />
+          </div>
+          <div>
+            <label>Marketing — Custo por Lead (R$)</label>
+            <input type="number" id="cpl" min="0" step="0.01" placeholder="Ex.: 5,80" />
+          </div>
+          <div>
+            <label>Marketing — Campanhas ativas</label>
+            <input type="number" id="campanhas" min="0" step="1" placeholder="Ex.: 7" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>KPIs do dia — principais</label>
+          <textarea id="kpis" placeholder="Outros KPIs essenciais (taxa de conversão, CTR, receita do dia, etc.)"></textarea>
+        </div>
+      </div>
+
+      <!-- 3) Projetos Prioritários -->
+      <div class="card">
+        <h3>3) Status dos Projetos Prioritários (Top 3)</h3>
+        <table class="table" id="tblProjetos">
+          <thead>
+            <tr>
+              <th style="width:34%">Projeto</th>
+              <th>O que andou</th>
+              <th class="pct">% progresso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" placeholder="Projeto 1" /></td>
+              <td><input type="text" placeholder="Resumo do avanço" /></td>
+              <td><input type="number" class="num" min="0" max="100" step="1" placeholder="%" /></td>
+            </tr>
+            <tr>
+              <td><input type="text" placeholder="Projeto 2" /></td>
+              <td><input type="text" placeholder="Resumo do avanço" /></td>
+              <td><input type="number" class="num" min="0" max="100" step="1" placeholder="%" /></td>
+            </tr>
+            <tr>
+              <td><input type="text" placeholder="Projeto 3" /></td>
+              <td><input type="text" placeholder="Resumo do avanço" /></td>
+              <td><input type="number" class="num" min="0" max="100" step="1" placeholder="%" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4) Bloqueios / Riscos + Apoio -->
+      <div class="two-col">
+        <div class="card">
+          <h3>4) Bloqueios / Riscos</h3>
+          <textarea id="bloqueios" placeholder="Fatos objetivos — impacto e necessidade de suporte"></textarea>
+        </div>
+        <div class="card">
+          <h3>Apoio necessário da liderança</h3>
+          <textarea id="apoio" placeholder="O que destrava? Quem decide? Pra quando?"></textarea>
+        </div>
+      </div>
+
+      <!-- 5) Decisões -->
+      <div class="card">
+        <h3>5) Decisões Tomadas</h3>
+        <textarea id="decisoes" placeholder="Decisões relevantes (internas/externas) + racional"></textarea>
+      </div>
+
+      <!-- 6) Agenda -->
+      <div class="card">
+        <h3>6) Agenda do Dia + Principais Interações</h3>
+        <textarea id="agenda" placeholder="Reuniões que movimentam resultado/estratégia. Quais você promoveu ou participou?"></textarea>
+      </div>
+
+      <!-- 7) Plano do Dia Seguinte -->
+      <div class="card">
+        <h3>7) Plano do Dia Seguinte – Top 3 Prioridades</h3>
+        <textarea id="plano" placeholder="Direto ao ponto. O que está planejado para o dia seguinte?"></textarea>
+      </div>
+
+      <!-- 8) Notas -->
+      <div class="card">
+        <h3>8) Notas / Observações</h3>
+        <textarea id="notas" placeholder="Contexto adicional que agrega."></textarea>
+      </div>
+    </div>
+
+    <div class="footnote">Exporta sem depender de internet. O .XLS usa um truque de compatibilidade (tabela HTML) que abre bem no Excel/Numbers.</div>
+  </div>
+
+<script>
+(function(){
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+  // CSV helpers
+  const esc = (v) => {
+    if(v==null) return "";
+    v = String(v).replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+    if(/[",\n;]/.test(v)) return '"' + v.replace(/"/g,'""') + '"';
+    return v;
+  };
+
+  function collectData(){
+    // Metas
+    const meta = {
+      data: $('#metaData').value || '',
+      responsavel: $('#metaResp').value || '',
+      time: $('#metaTime').value || ''
+    };
+    // Seções
+    const s1 = $('#s1').value || '';
+    const mqls = $('#mqls').value || '';
+    const cac = $('#cac').value || '';
+    const cpl = $('#cpl').value || '';
+    const campanhas = $('#campanhas').value || '';
+    const kpis = $('#kpis').value || '';
+
+    // Projetos
+    const projRows = [];
+    $$('#tblProjetos tbody tr').forEach(tr=>{
+      const tds = $$('td', tr);
+      projRows.push({
+        projeto: $('input', tds[0]).value || '',
+        andou:   $('input', tds[1]).value || '',
+        pct:     $('input', tds[2]).value || ''
+      });
+    });
+
+    const bloqueios = $('#bloqueios').value || '';
+    const apoio = $('#apoio').value || '';
+    const decisoes = $('#decisoes').value || '';
+    const agenda = $('#agenda').value || '';
+    const plano = $('#plano').value || '';
+    const notas = $('#notas').value || '';
+
+    return {meta, s1, mqls, cac, cpl, campanhas, kpis, projRows, bloqueios, apoio, decisoes, agenda, plano, notas};
+  }
+
+  function toCSV(data){
+    const lines = [];
+    const push = (k,v) => lines.push(`${esc(k)};${esc(v)}`);
+
+    push('Data', data.meta.data);
+    push('Responsável', data.meta.responsavel);
+    push('Área/Time', data.meta.time);
+
+    lines.push('');
+    push('1) Highlights (Top 3)', data.s1);
+
+    lines.push('');
+    push('2) MQLs', data.mqls);
+    push('2) CAC (R$)', data.cac);
+    push('2) Custo por Lead (R$)', data.cpl);
+    push('2) Campanhas ativas', data.campanhas);
+    push('2) KPIs do dia', data.kpis);
+
+    lines.push('');
+    lines.push('3) Projetos;O que andou;% progresso');
+    data.projRows.forEach(r=>{
+      lines.push(`${esc(r.projeto)};${esc(r.andou)};${esc(r.pct)}`);
+    });
+
+    lines.push('');
+    push('4) Bloqueios / Riscos', data.bloqueios);
+    push('Apoio da liderança', data.apoio);
+
+    lines.push('');
+    push('5) Decisões Tomadas', data.decisoes);
+
+    lines.push('');
+    push('6) Agenda + Interações', data.agenda);
+
+    lines.push('');
+    push('7) Plano do Dia Seguinte', data.plano);
+
+    lines.push('');
+    push('8) Notas / Observações', data.notas);
+
+    return lines.join('\n');
+  }
+
+  function download(name, mime, content){
+    const blob = new Blob([content], {type: mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 0);
+  }
+
+  function toXlsTable(data){
+    // Monta uma tabela HTML que o Excel/Numbers abrem como planilha
+    const escHtml = (s='') => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const tr = (cells, th=false)=> `<tr>${cells.map(c=> th? `<th>${escHtml(c)}</th>` : `<td>${escHtml(c)}</td>`).join('')}</tr>`;
+
+    let html = `
+      <html>
+        <head><meta charset="utf-8"></head>
+        <body>
+          <table border="1">
+            ${tr(['Campo','Valor'], true)}
+            ${tr(['Data', data.meta.data])}
+            ${tr(['Responsável', data.meta.responsavel])}
+            ${tr(['Área/Time', data.meta.time])}
+            ${tr(['1) Highlights (Top 3)', data.s1])}
+            ${tr(['2) MQLs', data.mqls])}
+            ${tr(['2) CAC (R$)', data.cac])}
+            ${tr(['2) Custo por Lead (R$)', data.cpl])}
+            ${tr(['2) Campanhas ativas', data.campanhas])}
+            ${tr(['2) KPIs do dia', data.kpis])}
+          </table>
+          <br/>
+          <table border="1">
+            ${tr(['Projetos Prioritários','O que andou','%'], true)}
+            ${data.projRows.map(r=> tr([r.projeto, r.andou, r.pct])).join('')}
+          </table>
+          <br/>
+          <table border="1">
+            ${tr(['4) Bloqueios / Riscos', data.bloqueios])}
+            ${tr(['Apoio da liderança', data.apoio])}
+            ${tr(['5) Decisões Tomadas', data.decisoes])}
+            ${tr(['6) Agenda + Interações', data.agenda])}
+            ${tr(['7) Plano do Dia Seguinte', data.plano])}
+            ${tr(['8) Notas / Observações', data.notas])}
+          </table>
+        </body>
+      </html>
+    `;
+    return html;
+  }
+
+  // Bind
+  $('#btnCsv').addEventListener('click', ()=>{
+    const data = collectData();
+    const csv = toCSV(data);
+    const dt = (data.meta.data || new Date().toISOString().slice(0,10)).replaceAll('-','');
+    download(`daily-report-${dt}.csv`, 'text/csv;charset=utf-8', csv);
+  });
+
+  $('#btnXls').addEventListener('click', ()=>{
+    const data = collectData();
+    const xls = toXlsTable(data);
+    const dt = (data.meta.data || new Date().toISOString().slice(0,10)).replaceAll('-','');
+    download(`daily-report-${dt}.xls`, 'application/vnd.ms-excel;charset=utf-8', xls);
+  });
+
+  $('#btnLimpar').addEventListener('click', ()=>{
+    if(!confirm('Limpar todos os campos?')) return;
+    $$('input, textarea').forEach(el=> el.value = '');
+    // seta data de hoje por padrão
+    $('#metaData').value = new Date().toISOString().slice(0,10);
+  });
+
+  // inicializa data com hoje
+  $('#metaData').value = new Date().toISOString().slice(0,10);
+})();
+</script>
+</body>
+</html>
